@@ -2,65 +2,46 @@
 
 一个**判断层**技能：为具体受众、目标、内容和媒介作出准确、独特、可执行、可验证的设计决定——从海报、出版物与品牌，到 SaaS、仪表盘与设计系统。它回答“为什么这样设计、怎么判断它有效、什么时候不该用这条规则”；具体生产由专用技能与工具完成。
 
-> 本包沿用仓库原 MIT 许可证，`LICENSE` 保持原文。当前版本以 `SKILL.md` frontmatter 的 `metadata.version` 为准。
+> 本包沿用 MIT 许可证，`LICENSE` 保持原文。当前版本以 `SKILL.md` frontmatter 的 `metadata.version` 为准。
 
-**English summary.** A judgment-layer skill for design work: concept and originality, composition, typography (with a CJK focus), image and colour direction, brand and narrative, product UX and design systems, motion design, multi-medium delivery, and root-cause review with evidence-based acceptance. It decides *what to do and how to tell it works*; it does not replace rendering, fact-checking, user research or production tools. Load `SKILL.md` first; it routes to `references/01`–`10` on demand, so a micro-task reads almost nothing extra. Every result is reported as PASS / FAIL / BLOCKED / UNVERIFIED / N/A — never as a score.
+**English summary.** A judgment-layer skill for design work: concept and originality, composition, typography (CJK-first, plus RTL), image and colour direction, brand and narrative, product UX and design systems, motion design, multi-medium delivery, and root-cause review with evidence-based acceptance. It decides *what to do and how to tell it works*; it does not replace rendering, fact-checking, user research or production tools. Load `SKILL.md` first; it routes to `references/01`–`10` on demand, so a micro-task reads almost nothing extra. Missing information is inferred by default and asked only when it changes direction or risk. Every result is reported as PASS / FAIL / BLOCKED / UNVERIFIED / N/A — never as a score.
 
-## 它做什么 / 不做什么
+## 做什么 / 不做什么
 
-**做**（每项能力的判断依据与动作写在对应文件的章节里；没有章节支撑的能力不得写进本文件）：
+**做**：任务模式与范围、信息可信度、概念与原创性、版面与结构、中文与多语排印、图像与色彩、品牌与叙事、艺术指导、产品体验与设计系统（含 AI 产品界面、状态、WCAG 2.2、响应式与主题）、动态设计、十三类媒介交付、根因诊断与验收。每项能力的判断依据与动作写在对应章节里；没有章节支撑的能力不写进本文件。
 
-* **理解与判断**：任务模式选择（创作、重设计、修改含重构、评审、延展、复刻）、信息可信度分级、设计过程与方法选择、内容取舍。
-* **概念与原创性**：转译链、设计入口、四项可替换性测试、风险预算。
-* **版面与排印**：信息架构、结构语法与组合（含表达策略）、网格、尺度、跨页与整页；中文出版级排印（字体角色、字号版心、标点宽度、数字体例）、多地区字形、多语言与双向文字（日韩文、RTL、文本膨胀、语种清单与验收）、现代 CSS 排印特性及其支持度核验。
-* **图像与色彩**：摄影类型与曝光语言、图片决策链、色彩战略、色彩面积与频率、色觉验证、数据色彩与交接。
-* **品牌与叙事**：推导链、识别语法、中文命名与品牌语言、品牌触点应用、视觉叙事。
-* **艺术指导**：决策单、十一项决定、动态规格、混合图像接合、禁区、评审与交接。
-* **产品体验与设计系统**：任务路径与注意力层级、落地页／SaaS／仪表盘／表单／交易／AI 产品与对话式界面的场景策略、状态矩阵与行为契约、界面文案与演示数据、欺骗性设计与同意流程、Token 与组件契约、WCAG 2.2 AA 检查入口、前端工程与性能、视口／响应式／主题的实现判断。
-* **动态设计**：动效必要性三问与快速通道、运动语法转译、时间与节奏、规格与交接、单一写入者与控制权交接、生命周期、渐进增强与初始可见性、减少动态（全包唯一规则）、加载与等待反馈、滚动视差与转场、动态排印、品牌动态识别与动效系统、实时 3D、动效验收与最小场景集。
-* **多媒介交付**：十三类媒介（出版、PPT、海报、网页与产品界面、长文档、图像、视频、图表、社交、移动生态、包装、展陈、电子邮件）的约束、验收与降级。
-* **诊断与验收**：根因诊断（含可信度与反证）、评语翻译、评审条目（事实／推断／偏好）、验收判据与证据链（逐项结论只用 PASS／FAIL／BLOCKED／UNVERIFIED／N/A，状态与严重度 P0–P3 分开写）。
+**不做**：不替代事实核验；不判定商标可注册性、字体与素材授权、AI 标识等法规结论（只给核验流程与记录格式）；不替代真实渲染、浏览器、印刷打样、辅助技术与目标设备上的动效与性能检查；不替代用户研究、服务端校验与权限、摄影与三维与视频的制作链、翻译与母语审阅、邮件客户端实测；不生成模板库、自动布局引擎或审美评分。
 
-**不做**：不替代事实核验；不判定商标可注册性、字体与素材授权、AI 标识等法规结论（只给核验流程与记录格式）；不替代真实渲染、浏览器、印刷打样与辅助技术检查；不替代目标设备上的动效运行与性能测试（静帧、源码审查与构建成功都不算动效已验证）；不替代用户研究与可用性测试；不替代服务端校验、权限与幂等；不替代摄影、三维、视频的制作链；不替代翻译与母语审阅、邮件客户端实测与投递策略、模型评测与安全策略；不生成模板库、自动布局引擎或审美评分。
+规则分三级（〔硬〕〔验〕〔境〕），定义与写作纪律只在 `SKILL.md` 第 2 节。
 
-规则分三级（〔硬〕〔验〕〔境〕），定义与写作纪律只在 `SKILL.md` 第 2 节，本文件不复述。
+## 文件结构
 
-## 文件地图
+**运行只需要 `SKILL.md` 与 `references/`**，二者保持同级。每个主题的归属以各文件章节标题为准，本文件不复制清单。
 
-**运行只需要 `SKILL.md` 与 `references/`**（`references/01`–`10`），`references/` 与 `SKILL.md` 同级。`tools/` 是可选的维护工具，运行时不读取，安装时可整个删除。下表只是导航，**每个主题的归属以各文件首行的「本文件拥有」为准**——本文件不复制那几份清单。
-
-| 文件 | 大致范围 |
+| 文件 | 范围 |
 |---|---|
-| SKILL.md | 主入口：任务规模与模式、契约、交接字段、任务路由（含每行读取成本）、反趋同、交付纪律 |
-| references/01 | 判断与概念：任务模式、设计过程与方法选择、信息可信度、假设登记、内容取舍、概念转译链与设计入口、原创性生成与四项可替换性测试 |
-| references/02 | 构图与张力：结构语法与组合、网格、尺度、跨页、节奏、连续性、整页 |
-| references/03 | 字体与排印：字体判断与中文字体角色、字号与版心、断行、中文标点与宽度体系、区域字形、竖排、多语言与双向文字、数字与日期体例、CSS 特性、字体授权、出版体例、渲染验证 |
-| references/04 | 图像与色彩：图片决策、景别与视点、摄影指导、色彩战略与文化核验、色彩面积与频率、色觉验证、数据色彩与交接、插画图标、输出、图表 |
-| references/05 | 品牌与叙事：推导链、任务分型与架构、识别语法、中文命名与品牌语言、触点应用卡、治理、叙事转译与压缩 |
-| references/06 | 多媒介交付：状态用语、验收项与证据链、开工约束、素材台账与 AI 合规、媒介选择与适配判断、十三类媒介（含电子邮件）、整体视图、跨媒介矩阵、降级 |
-| references/07 | 修订与验证：根因与可信度、反证、优先级、评语翻译、盲诊、修订闭环与回归范围、跨领域冲突裁决、六层归因、分级验证、硬门槛、回退基线、停止 |
-| references/08 | 艺术指导：执行对象与交接、决策单、十一项决定、视觉参考、视觉语言卡、指令语法、动态规格、混合图像接合、抽象词翻译、禁区、系列守护、评审协议、概念落实度、交接包 |
-| references/09 | 产品体验、设计系统与前端交付：产品界面前置判断、任务路径与注意力层级、场景策略（含 AI 产品与对话式界面）、状态矩阵与行为契约、界面文案与演示数据、欺骗性设计与同意流程、Token 与组件契约、无障碍、设计文件协作、前端工程与性能、视口／响应式／主题实现判断、取舍开关 |
-| references/10 | 动态设计：必要性判断、快速通道、运动语法、时间结构与参数、规格与交接、状态与单一写入者、生命周期、渐进增强与初始可见性、减少动态、微交互与加载反馈、滚动视差与转场、动态排印、品牌动态识别、实时 3D 与循环视频、动效验收与审查、反模式 |
-| tools/check_package.py | 可选：frontmatter、断链、归属、路由覆盖、版本号唯一来源、核验记录过期、编号连续与重复标题、自称数字（入口字数、路由成本、媒介数量、文件地图）与实测的漂移检查，及章节字数与路由读取成本的统计 |
-| tools/section.py | 可选：按 `NN「章节名」` 精确取出一个章节（含子节），或列出某文件全部标题与字数；把路由表里的“按子节读”变成一条命令 |
-| tools/pack.py | 可选：打包前先过检查；生成完整包或只含运行文件的运行包，或直接安装到 skills 目录 |
+| `SKILL.md` | 入口：使命与裁决序、任务规模与提问政策、契约与一次到位协议、交接字段、任务路由、反趋同、交付纪律 |
+| `references/01` 判断与概念 | 任务模式、过程与方法、信息可信度、假设、内容取舍、概念转译、原创性生成与压力测试 |
+| `references/02` 构图与张力 | 结构语法与组合、网格、尺度、跨页与多页节奏、连续性、整页与整站 |
+| `references/03` 字体与排印 | 字体判断、中文排印与标点、字号版心、断行、区域字形、多语言与双向文字、CSS 排印、授权、渲染验证 |
+| `references/04` 图像、色彩与数据 | 图片决策、摄影与生成指令、色彩战略与文化核验、面积与频率、色觉验证、数据色彩、图表 |
+| `references/05` 品牌与叙事 | 推导链、识别语法、中文命名与品牌语言、触点应用、治理、叙事转译与压缩 |
+| `references/06` 多媒介交付 | 状态用语、验收与证据链、降级、素材台账与 AI 合规、十三类媒介、跨媒介转译 |
+| `references/07` 修订与验证 | 根因与反证、优先级、评语翻译、最小修正、六层归因、分级验证、硬门槛、证据口径、停止 |
+| `references/08` 艺术指导 | 决策单、十一项决定、视觉语言卡、指令语法、禁区、系列守护、评审协议 |
+| `references/09` 产品体验与系统 | 前置判断、场景策略、状态矩阵、文案与演示数据、欺骗性设计、Token 与组件、无障碍、前端工程、响应式与主题 |
+| `references/10` 动态设计 | 必要性三问、快速通道、运动语法、规格与交接、写入者、生命周期、减少动态、微交互、滚动与转场、3D、验收 |
 
 ## 安装
 
-`SKILL.md` 是普通 Markdown 加 YAML frontmatter，任何能加载指令文件的 agent 环境都可以用。四种接法：
+`SKILL.md` 是普通 Markdown 加 YAML frontmatter，任何能加载指令文件的 agent 环境都可以用：
 
-**1. 支持 skills 目录的环境**：把整个 `world-class-designer/` 目录放进去，确保 `SKILL.md` 在该目录根部，`references/` 保持同级。常见位置：Claude Code 用户级 `~/.claude/skills/world-class-designer/`、项目级 `.claude/skills/world-class-designer/`；其他环境按其 skills 目录约定。调用时使用技能名 `world-class-designer`。
+1. **支持 skills 目录的环境**：把整个 `world-class-designer/` 目录放进去，`SKILL.md` 在目录根部，`references/` 同级。常见位置：Claude Code 用户级 `~/.claude/skills/world-class-designer/`、项目级 `.claude/skills/world-class-designer/`；其他环境按其约定。调用时使用技能名 `world-class-designer`。
+2. **项目指令方式**：把 `SKILL.md` 并入 `AGENTS.md`、`CLAUDE.md` 一类文件，并把 `references/` 放在项目内可读路径。模型按第 7 节路由表按需读取。
+3. **无集成**：直接粘贴 `SKILL.md`，按任务附上一到两个 reference。
+4. **确认已生效**：让模型复述 `SKILL.md` 第 3 节的三档任务规模，以及第 7 节中与你任务对应的那一行；说不出，说明没有真正加载。
 
-带 Python 时也可在包目录运行 `python3 tools/pack.py --install ~/.claude/skills`，只安装运行所需文件（`SKILL.md`、`references/`、`LICENSE`）；`python3 tools/pack.py --runtime` 生成运行包 zip，不带参数生成含 `tools/` 的完整包。
-
-**2. 以项目指令方式使用**：若你的环境使用项目级指令文件（如 Codex 的 `AGENTS.md`、Claude Code 的 `CLAUDE.md`），把 `SKILL.md` 内容并入该文件，并把 `references/` 放在项目内可读路径下。模型按 `SKILL.md` 第 7 节的路由表按需读取参考，读取量按任务规模封顶。
-
-**3. 无集成**：直接粘贴 `SKILL.md`，按任务附上一到两个 reference。适用于一次性使用或不支持技能加载的对话。
-
-**4. 确认已生效**：让模型复述 `SKILL.md` 第 3 节的三档任务规模，以及第 7 节中与你任务对应的那一行；说不出来，说明没有真正加载，而不是“用过了”。
-
-**按节取读**（任何接法都适用）：路由表里的章节名可以直接取出，不必整份加载——没有 Python 时用 `SKILL.md` 第 7 节的 awk 命令，有 Python 时 `python3 tools/section.py 03 "断行与文本块轮廓"`（`--list` 列出该文件全部标题与字数）。
+**按节取读**（任何接法都适用）：路由表里的章节名可直接取出，不必整份加载，命令见 `SKILL.md` 第 7 节。
 
 ## 调用示例
 
@@ -70,8 +51,8 @@
 ```
 
 ```
-用 world-class-designer 验收这版 PPT：
-按 06 多媒介交付的不可省证据走，报告里写清检查范围与未检查项，不要给评分。
+用 world-class-designer 设计一个陶器工坊的年度手册落地页：
+缺的信息按默认推断，别问我；先给概念与承重决定，再实现，没渲染过的项标 UNVERIFIED。
 ```
 
 ```
@@ -82,65 +63,32 @@
 
 ```
 用 world-class-designer 给这个卡片列表加悬停与进入动效：
-先判断该不该动；要做就给规格、代码，并带上默认可见、减少动态、重复触发与清理，验收条件标 UNVERIFIED。
-```
-
-```
-用 world-class-designer 审查这个落地页的动效：
-按事实／推断／偏好写条目，查写入者、降级与减少动态，没真实运行过的场景标 UNVERIFIED，不要给评分。
-```
-
-```
-用 world-class-designer 为这个陶器工坊的年度手册写艺术指导决策单：
-先判断媒介与概念，再交付决策单与风格帧要求，禁区要落到可检查的做法。
-```
-
-```
-用 world-class-designer 把这套组件做成可响应、带深色主题的实现：
-先判断断点从哪来、组件放在哪些槽位里，再给代码；视口单位、安全区、color-scheme 与强制颜色
-没在真机或目标浏览器查过的，一律标 UNVERIFIED。
-```
-
-```
-用 world-class-designer 设计一个 AI 对话产品的输入与流式回复区：
-先判断是对话、单次生成还是代理；状态要覆盖停止、重新生成、拒绝与失败；
-中文输入法选字时按回车不得发送，这一项没在真实输入法下查过就标 UNVERIFIED。
+先判断该不该动；要做就给规格、代码，并带上默认可见、减少动态、重复触发与清理。
 ```
 
 ```
 用 world-class-designer 把这个后台做成支持阿拉伯文与日文：
 先列语种清单（方向、字体覆盖、断行、数字格式、母语审阅者），再改布局为逻辑属性；
-用真实文案与最长文案走主任务，没有母语审阅者的语种标 BLOCKED。
+没有母语审阅者的语种标 BLOCKED。
 ```
 
 ```
 用 world-class-designer 审查这个订阅取消流程与 Cookie 同意弹窗：
-按 09 的欺骗性设计判据，对比“开通”与“取消”的步骤数与点击数、同意与拒绝的位置尺度；
-没有真实账号走一遍的，标 BLOCKED，只看过设计稿的标 UNVERIFIED。
-
+按 09 的欺骗性设计判据，对比“开通”与“取消”的步骤数与点击数、同意与拒绝的位置尺度。
 ```
 
-```
-用 world-class-designer 设计一封订单发货通知邮件：
-先给目标客户端清单与图像关闭、深色模式下的版面，关键行动不能只在图里；
-没在真实客户端预览过的，一律标 UNVERIFIED。
-```
+## 维护
 
-任务路由只有一处真源：`SKILL.md` 第 7 节「按任务读取参考」。本文件不另维护路由表。
-
-## 维护检查
-
-章节归属、引用格式、路由覆盖与发布前断链检查的**规则**只在 `SKILL.md` 第 11 节，本文件不复述。需要自动执行时运行 `python3 tools/check_package.py`（仅依赖 Python 标准库；`--outline` 输出章节字数，`--cost` 复算路由读取成本，`--pending` 列出全部二手转述条目的位置，`--stale N` 调整核验记录的过期天数，`--tolerance X` 调整自称数字与实测的容差）。检查器还会按 Agent Skills 的 frontmatter 约束（字段白名单、name 格式、description 与 compatibility 长度）与 Markdown 语法（代码围栏、表格列数）把关；同时核对自称数字有没有漂移：入口字数、路由成本列、“N 类媒介”与文件地图。引用没断只说明自洽，不说明设计判断成立；设计质量只能由真实作品与真实渲染证明。
+- **改名与增删章节**：章节名是引用键。改名时全局替换 `NN「章节名」`；新增章节要在 `SKILL.md` 第 7 节有入口。发布前用 `grep -n '^#' references/*.md` 取出全部标题，再用 grep 取出全部 `NN「…」` 引用逐条比对，不留断链；对 `SKILL.md`“第 N 节”的引用依赖节号，不得重排第 1–11 节。
+- **不写自称数字**：入口字数、读取成本、章节数、媒介数量这类需随篇幅同步的数字不写进任何文件，它们无从校验，只会漂移。
+- **外部事实**：核验日超过半年的先复核；`grep -n '核验日\|待复核' references/*.md` 可列出全部记录。
+- **新规则准入**：解决反复出现的真实故障，且能填满 `SKILL.md` 第 3 节的决策卡；新增案例优先替换失效案例。
 
 ## 版本与追溯
 
-* **版本号唯一来源**：`SKILL.md` frontmatter 的 `metadata.version`。本文件与 `references/` 不重复写版本号，避免漂移。
-* **提交与标签的真实状态**：本仓库历史中大部分提交的信息只是“#更新”，早期少数提交带有 `v12`–`v14` 形式的内部版本号（与 frontmatter 版本体系无换算关系）；历史提交不改写，也没有标签。因此 frontmatter 版本不能逐一对应到历史提交。
-* **自 3.2 次版本起的口径**：每次正式更新一个提交，提交信息写成 `vX.Y.Z｜变更对象｜依据（真实故障或能力缺口）`；有仓库权限与发布授权时再打 `vX.Y.Z` 标签与 Release，没有就如实不打；不另设 CHANGELOG 文件。以 `git log` 与（若有）标签追溯，不以本文件追溯。
-* **递增口径**：判断机制、路由或验证口径变化 → 次版本；措辞、引用、错字修正 → 修订号；技能边界或文件职责重划 → 主版本。
+- **版本号唯一来源**：`SKILL.md` frontmatter 的 `metadata.version`；本文件与 `references/` 不写版本号。
+- **口径**：每次正式更新一个提交，信息写成 `vX.Y.Z｜变更对象｜依据（真实故障或能力缺口）`；有发布授权时再打标签。判断机制、路由或验证口径变化 → 次版本；措辞、引用、错字 → 修订号；技能边界或文件职责重划 → 主版本。
 
-## 开发与评估
+## 评估
 
-版本对比、真实作品评估、盲测与渲染检查在**独立开发工作区**完成，不属于本包。本包只保留运行和安装所需的 `SKILL.md`、`README.md`、`references/` 与 `LICENSE`，外加可选的 `tools/`；不附带基准数据、评估结果或生产依赖。
-
-读取成本统计的**方法**由 `tools/check_package.py` 提供，评估结果放在开发工作区。需要重建评估时，按 `07`「复跑与独立评估」的冻结任务包协议准备：固定输入事实、素材、受众与约束，只改变技能版本或模型条件，比较关键判断与真实产物，而非像素一致。
+版本对比、盲测与真实作品评估在独立开发工作区完成，不属于本包；协议见 `references/07`「复跑与独立评估」。没有实际结果时，只能声称“协议已具备”，不能声称“评估已通过”。
