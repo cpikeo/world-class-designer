@@ -9,6 +9,7 @@
   python3 tools/check_package.py                 # 全量检查，有 ERROR 时退出码为 1
   python3 tools/check_package.py --outline       # 输出每个二级章节的字符数（读取预算参考）
   python3 tools/check_package.py --cost          # 计算 SKILL.md 第 7 节每行「必要」列的读取成本
+  python3 tools/check_package.py --pending       # 列出全部“待复核”条目的位置（二手转述的外部事实）
   python3 tools/check_package.py --stale 120     # 核验记录超过 120 天即警告（默认 180）
   python3 tools/check_package.py --today 2026-12-21   # 指定"今天"（便于复现）
   python3 tools/check_package.py --tolerance 0.15     # 自称数字与实测的容差（默认 0.10）
@@ -116,10 +117,38 @@ def route_rows(s7, size_of):
     return rows
 
 
+def lint_md(text):
+    """Markdown 语法自检：代码围栏成对、表格每行列数一致。返回 [(行号, 说明)]。"""
+    probs, lines = [], text.split("\n")
+    if sum(1 for l in lines if l.strip().startswith("```")) % 2:
+        probs.append((0, "代码围栏 ``` 数量为奇数，存在未闭合的围栏"))
+    fence, i = False, 0
+
+    def cols(l):
+        return len(re.findall(r"(?<!\\)\|", re.sub(r"`[^`]*`", "", l)))
+
+    while i < len(lines):
+        l = lines[i]
+        if l.strip().startswith("```"):
+            fence = not fence
+        if (not fence and l.startswith("|") and i + 1 < len(lines)
+                and re.match(r"^\|[\s:\-|]+\|$", lines[i + 1])):
+            want, j = cols(l), i
+            while j < len(lines) and lines[j].startswith("|"):
+                if cols(lines[j]) != want:
+                    probs.append((j + 1, f"表格列数 {cols(lines[j])} 与表头 {want} 不一致"))
+                j += 1
+            i = j
+            continue
+        i += 1
+    return probs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--outline", action="store_true")
     ap.add_argument("--cost", action="store_true")
+    ap.add_argument("--pending", action="store_true")
     ap.add_argument("--stale", type=int, default=180)
     ap.add_argument("--today", default=None)
     ap.add_argument("--tolerance", type=float, default=0.10)
@@ -173,6 +202,15 @@ def main():
                 print(f"          {'?' if sz is None else sz!s:>6}  {t_}")
         return 0
 
+    if a.pending:
+        for f, t in files.items():
+            if f == "SKILL.md":
+                continue
+            for n, l in enumerate(t.split("\n"), 1):
+                for m in re.finditer("待复核", l):
+                    print(f"{f}:{n}  …{l[max(0, m.start() - 46): m.end() + 8]}")
+        return 0
+
     # 1 frontmatter
     fm = frontmatter(files["SKILL.md"])
     if not fm:
@@ -191,6 +229,18 @@ def main():
             warns.append(f"description 长 {len(desc)} 字符，接近 1024 上限")
         if not re.search(r'version:\s*"\d+\.\d+\.\d+"', fm):
             errors.append("frontmatter 缺少 metadata.version")
+        # Agent Skills 规范：字段白名单、name 格式、compatibility 长度；description 不含尖括号
+        allowed = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
+        for k in re.findall(r"^([A-Za-z][\w-]*):", fm, re.M):
+            if k not in allowed:
+                errors.append(f"frontmatter 含规范之外的字段 {k}（允许：{', '.join(sorted(allowed))}）")
+        if nm and (len(nm.group(1)) > 64 or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", nm.group(1))):
+            errors.append("frontmatter name 须为小写字母、数字与连字符，且不超过 64 字符")
+        cm = re.search(r'^compatibility:\s*"?(.*?)"?\s*$', fm, re.M)
+        if cm and len(cm.group(1)) > 500:
+            errors.append(f"compatibility 长 {len(cm.group(1))} 字符，超过 500 上限")
+        if "<" in desc or ">" in desc:
+            warns.append("description 含尖括号，部分加载器会拒绝")
 
     # 2 版本号只在 SKILL.md frontmatter
     for f, t in files.items():
@@ -266,7 +316,12 @@ def main():
     # 6b 待复核条目：只统计，提示发布前处理（不是错误）
     pending = sum(len(re.findall(r"待复核", t)) for f, t in files.items() if f != "SKILL.md")
     if pending:
-        warns.append(f"共 {pending} 处“待复核”（二手转述的外部事实）；发布前对照官方原文并补核验日，或保持降级措辞")
+        warns.append(f"共 {pending} 处“待复核”（二手转述的外部事实）；发布前对照官方原文并补核验日，或保持降级措辞（--pending 列出位置）")
+
+    # 6c Markdown 语法自检
+    for f, t in files.items():
+        for ln, msg in lint_md(t):
+            errors.append(f"{f}" + (f":L{ln}" if ln else "") + f" {msg}")
 
     # 7 章节编号连续、标题不重复（重复标题会让按名引用有歧义）
     for f, v in secs.items():

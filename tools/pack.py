@@ -12,7 +12,7 @@
 压缩包内顶层目录固定为 world-class-designer/，解压即得到可放进 skills 目录的结构。
 时间戳固定为 1980-01-01，相同内容得到相同的包，便于比对。
 """
-import argparse, glob, os, re, shutil, subprocess, sys, zipfile
+import argparse, glob, hashlib, os, re, shutil, subprocess, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "world-class-designer"
@@ -73,7 +73,10 @@ def main():
             info.external_attr = 0o644 << 16
             with open(os.path.join(ROOT, rel), "rb") as f:
                 z.writestr(info, f.read())
+    with open(path, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
     print(f"已生成 {path}（{os.path.getsize(path)} 字节，{len(collect(a.runtime))} 个文件）")
+    print(f"sha256  {digest}")
     return 0
 
 

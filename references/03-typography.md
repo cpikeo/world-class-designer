@@ -348,16 +348,16 @@
 
 ## 二十、现代 CSS 排印特性
 
-下列特性都可能随浏览器版本变化。**不把支持情况写成永久结论**；使用前以 MDN、caniuse 与目标浏览器实测为准，标题平衡、中文断行与标点处理必须在目标浏览器里真看。核验记录：web-features explorer 与 MDN 兼容数据逐项对照 `text-spacing-trim`、`text-autospace`、`text-wrap`、`hanging-punctuation`；W3C《Managing inline spaces in Chinese & Japanese》，核验日 2026-12-21。`text-autospace` 的关键字级差异与浏览器初始值出自第三方对 browser-compat-data 的转述，表中标“待复核”，以 MDN 兼容表为准。〔境〕
+下列特性都可能随浏览器版本变化。**不把支持情况写成永久结论**；使用前以 MDN、caniuse 与目标浏览器实测为准，标题平衡、中文断行与标点处理必须在目标浏览器里真看。核验记录：web-features explorer 与 MDN 兼容数据逐项对照 `text-spacing-trim`、`text-autospace`、`text-wrap`、`hanging-punctuation`；W3C《Managing inline spaces in Chinese & Japanese》，核验日 2026-12-21。`text-autospace` 的支持版本、关键字级差异与实际初始值已直接对照 MDN browser-compat-data（`css/properties/text-autospace.json`）核验，核验日 2026-12-21；MDN 语法页写的初始值 `normal` 是规范文本，兼容数据另注明三大引擎的实际初始值是 `no-autospace`（csswg-drafts issue 12386）。〔境〕
 
 | 特性 | 作用 | 核验与风险 | 降级 |
 |---|---|---|---|
 | `text-spacing-trim` | 收紧全角标点的多余空白（相邻标点、行首行尾） | Chrome／Edge 自 123 起支持，Firefox、Safari 未支持（web-features：Limited availability，核验 2026-12-21）；MDN 列出 normal、space-all、space-first、trim-start；trim-both、trim-all、auto 在规范中但未被任何浏览器实现；字体须有 `halt` 或 `chws` 特性，否则不生效 | 不依赖它；需要收紧时选择带 `chws` 或 `halt` 的字体并在目标浏览器实测，否则接受默认间距 |
-| `text-autospace` | 在汉字与西文、数字之间自动加间隙（约 1/8 字宽） | Firefox 145 起、Safari 支持；Chromium（Chrome／Edge 140）只实现 `normal`／`no-autospace` 两个关键字，写 `ideograph-alpha` 在 Chromium 上整条声明无效（待复核）；**各引擎实际初始值是 `no-autospace`，不是规范写的 `normal`**——不显式声明就不会有任何间隙（待复核）；已有手输空格处既不叠加也不规范化为细空格 | 需要时在根节点显式写 `text-autospace: normal`（各引擎都能解析的唯一写法）；不依赖它保证版心，也不靠手输空格补；间隙以真实输出为准 |
+| `text-autospace` | 在汉字与西文、数字之间自动加间隙（约 1/8 字宽） | Chrome／Edge 140、Firefox 145、Safari 18.4 起支持；Chromium 只实现 `normal`／`no-autospace` 两个关键字，`ideograph-alpha`、`ideograph-numeric`、`insert`、`auto` 在兼容数据里标为未支持（crbug 429178779），写这些值在 Chromium 上整条声明无效，Firefox 与 Safari 则支持（`insert` 要 Safari 27）；**三大引擎实际初始值都是 `no-autospace`，不是规范写的 `normal`**——不显式声明就不会有任何间隙；已有手输空格处既不叠加也不规范化为细空格（规范对未写 `insert`／`replace` 的情形按 `insert` 处理） | 需要时在根节点显式写 `text-autospace: normal`（各引擎都能解析的唯一写法）；不依赖它保证版心，也不靠手输空格补；间隙以真实输出为准 |
 | `line-break` | 决定禁则严格度（strict、loose、anywhere） | 影响哪些标点可落行首；各引擎默认不同 | 以目标引擎实测的断行为准，用文案或容器修正 |
 | `word-break` | 控制词内是否可断（keep-all、break-all） | 对中文的实际效果与对西文不同；`break-all` 会破坏专名与西文单词 | 禁止用它掩盖栏宽设计问题 |
 | `text-wrap` | `balance` 平衡短标题各行，`pretty` 优化末行 | `balance`：Chrome／Edge 114、Firefox 121、Safari 17.5，自 2026-11-13 为 Baseline widely available；有行数上限（Chromium 约 6 行、Firefox 约 10 行），超出按普通断行，不用于正文。`pretty`：Chrome／Edge、Safari 26 支持，Firefox 不支持，比 `balance` 费时且无行数上限，只限定在正文容器内，不挂全局选择器。中文断行语义仍需人眼检查，平衡后可能拆开专名 | 不支持的值被浏览器忽略，无需特性检测；回退为手动语义断行（受控输出）或调整容器宽度 |
-| `hanging-punctuation` | 引号、括号等悬挂到版心之外 | 仅 Safari 支持（web-features 核验 2026-12-21：Chrome、Firefox 均未支持）；其他引擎无效果 | 不用伪元素模拟（会破坏复制与朗读顺序），接受不悬挂 |
+| `hanging-punctuation` | 引号、括号等悬挂到版心之外 | 仅 Safari：26.5 起完整支持，更早的 10–26.4 为部分实现（`first`／`last` 不处理直引号）；Chrome、Firefox 未支持（MDN browser-compat-data 核验 2026-12-21）；其他引擎无效果 | 不用伪元素模拟（会破坏复制与朗读顺序），接受不悬挂 |
 | `font-variant-east-asian` | 选字形变体（simplified、traditional、jis78 等）与全半宽 | 取决于字体是否含对应 OpenType 特性；与 `lang`／`locl` 是两条路径 | 区域版字体文件优先，见「区域化字形与简繁转换」 |
 
 ## 二十一、字体选型与授权
