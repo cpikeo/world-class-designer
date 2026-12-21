@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """world-class-designer 维护检查（仅维护者使用，运行时不读取，安装时可整个删除 tools/）。
 
-只用标准库。检查包的"自洽性"：引用没断、归属与路由完整、版本号只在一处、外部核验记录没过期。
+只用标准库。检查包的"自洽性"：引用没断、归属与路由完整、版本号只在一处、外部核验记录没过期，
+以及自称的数字（入口字数、路由成本、媒介数量、文件地图）有没有和实际漂移。
 自洽不等于设计判断成立；设计质量只能由真实作品与真实渲染证明（见 SKILL.md 第 10、11 节）。
 
 用法：
@@ -10,11 +11,27 @@
   python3 tools/check_package.py --cost          # 计算 SKILL.md 第 7 节每行「必要」列的读取成本
   python3 tools/check_package.py --stale 120     # 核验记录超过 120 天即警告（默认 180）
   python3 tools/check_package.py --today 2026-12-21   # 指定"今天"（便于复现）
+  python3 tools/check_package.py --tolerance 0.15     # 自称数字与实测的容差（默认 0.10）
+
+已知局限：路由成本列的校验只确认"每个自称数字都能由该行列出的章节组合得出"（容差内），
+章节组合很多时这是宽松检查，只能抓大幅漂移；精确值仍以 --cost 为准。
 """
 import argparse, datetime, glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CN = "一二三四五六七八九十百"
+DIG = {c: i for i, c in enumerate("零一二三四五六七八九")}
+
+
+def cn2int(s):
+    """把 一…九十九 的中文数字转成整数；失败返回 None。"""
+    if not s or any(c not in "零一二三四五六七八九十" for c in s):
+        return None
+    if "十" not in s:
+        return DIG[s] if len(s) == 1 else None
+    a, b = s.split("十", 1)
+    tens = DIG[a] if a else 1
+    return tens * 10 + (DIG[b] if b else 0)
 
 
 def load():
@@ -64,6 +81,7 @@ def frontmatter(text):
 
 
 REF = re.compile(r"`(\d\d)`((?:「[^」]+」[、，和与及或＋+/ ]*)+)")
+SKREF = re.compile(r"`SKILL\.md`「([^」]+)」")
 
 
 def iter_refs(text):
@@ -72,12 +90,39 @@ def iter_refs(text):
             yield m.group(1), s
 
 
+def subset_sums(vals):
+    sums = {0}
+    for v in vals:
+        sums |= {s + v for s in sums}
+    sums.discard(0)
+    return sums
+
+
+def route_rows(s7, size_of):
+    """解析第 7 节表格，返回 [(cells, parts)]，parts 为「必要」列引用章节及其字符数（已去掉父子重复）。"""
+    rows = []
+    for row in s7.split("\n"):
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in ("任务", "---") or set(cells[0]) <= set("-"):
+            continue
+        last, seen, parts = None, [], []
+        for m in re.finditer(r"`(\d\d)`|「([^」]+)」", cells[1]):
+            if m.group(1):
+                last = m.group(1)
+            elif last and (last, m.group(2)) not in seen:
+                seen.append((last, m.group(2)))
+                parts.append((last, m.group(2), size_of(last, m.group(2))))
+        rows.append((cells, parts))
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--outline", action="store_true")
     ap.add_argument("--cost", action="store_true")
     ap.add_argument("--stale", type=int, default=180)
     ap.add_argument("--today", default=None)
+    ap.add_argument("--tolerance", type=float, default=0.10)
     a = ap.parse_args()
     today = datetime.date.fromisoformat(a.today) if a.today else datetime.date.today()
 
@@ -87,12 +132,45 @@ def main():
     names = {f: {s[2] for s in v} for f, v in secs.items()}
     errors, warns = [], []
 
+    def size_of(n, title):
+        f = num2f[n]
+        for lv, raw, nn, ln, end, ch in secs[f]:
+            if nn == title:
+                return ch
+        return None
+
+    sk = files["SKILL.md"]
+    s7 = sk[sk.index("## 7."): sk.index("## 8.")]
+
     if a.outline:
         for f in num2f.values():
             print(f"## {f}  共 {sum(s[5] for s in secs[f] if s[0] == 2)} 字符（不含空白）")
             for lv, raw, n, ln, end, ch in secs[f]:
                 if lv >= 2:
                     print(f"{'  ' * (lv - 2)}{ch:>6}  L{ln:<4} {raw}")
+        return 0
+
+    if a.cost:
+        print("SKILL.md 第 7 节各行「必要」列的读取成本（字符，不含空白；含子节全文；含多个并列场景的行取全部加总=上限）\n")
+        for cells, parts in route_rows(s7, size_of):
+            # 若同时列出父章节与其子节，父章节只算子节
+            titles = {p[1] for p in parts if p[2] is not None}
+            keep = []
+            for n_, t_, sz in parts:
+                f = num2f[n_]
+                allsec = secs[f]
+                dup = False
+                for idx, s in enumerate(allsec):
+                    if s[2] == t_:
+                        kids = {x[2] for x in allsec[idx + 1:] if x[3] < s[4] and x[0] > s[0]}
+                        if kids & titles:
+                            dup = True
+                if not dup:
+                    keep.append((n_, t_, sz))
+            tot = sum(p[2] for p in keep if p[2] is not None)
+            print(f"{tot:>6}  {cells[0][:34]}")
+            for _, t_, sz in keep:
+                print(f"          {'?' if sz is None else sz!s:>6}  {t_}")
         return 0
 
     # 1 frontmatter
@@ -116,10 +194,7 @@ def main():
 
     # 2 版本号只在 SKILL.md frontmatter
     for f, t in files.items():
-        if f == "SKILL.md":
-            body = t.split("\n---\n", 1)[-1]
-        else:
-            body = t
+        body = t.split("\n---\n", 1)[-1] if f == "SKILL.md" else t
         for m in re.finditer(r"(?<![\d.])v?\d+\.\d+\.\d+(?![\d.])", body):
             ctx = body[max(0, m.start() - 12): m.end() + 6]
             if re.search(r"GB|第\s*5\.\d|条|标准|提交|历史|标签", ctx):
@@ -127,7 +202,7 @@ def main():
             if f in ("README.md", "SKILL.md") and re.search(r"版本|vX|v\d|自 \d|起|递增|重测", ctx):
                 warns.append(f"{f}: 疑似写了版本号 “{m.group(0)}”（版本号只应在 frontmatter）：…{ctx.strip()}…")
 
-    # 3 交叉引用
+    # 3 交叉引用（含 `SKILL.md`「…」）
     total = 0
     for f, t in files.items():
         for n, s in iter_refs(t):
@@ -138,7 +213,12 @@ def main():
             elif s not in names[tgt]:
                 hit = [x for x in names[tgt] if s in x or x in s]
                 errors.append(f"{f}: 断链 `{n}`「{s}」" + (f"（相近：{hit[0]}）" if hit else ""))
+        for s in SKREF.findall(t):
+            total += 1
+            if s not in names["SKILL.md"]:
+                errors.append(f"{f}: 断链 `SKILL.md`「{s}」")
     # 同文件内的「…」引用无法区分普通引号，只统计不报错
+
     # 4 归属声明：每个二级章节都应出现在「本文件拥有」里
     for n, f in num2f.items():
         first = next((l for l in files[f].split("\n") if l.startswith("本文件拥有")), None)
@@ -152,8 +232,6 @@ def main():
                     warns.append(f"{f}:L{ln} 二级章节「{nn}」未在「本文件拥有」中找到对应归属")
 
     # 5 路由覆盖：每个二级章节至少被 SKILL.md 第 7 节引用一次（含子节引用）
-    sk = files["SKILL.md"]
-    s7 = sk[sk.index("## 7."): sk.index("## 8.")]
     routed, last = set(), None
     for m in re.finditer(r"`(\d\d)`|「([^」]+)」", s7):
         if m.group(1):
@@ -185,47 +263,101 @@ def main():
                 warns.append(f"{f}: 核验日 {d0} 已过 {(today - d0).days} 天（> {a.stale}），外部标准/浏览器支持需复核")
         for m in re.finditer(r"未逐条[^。；]*|待核实|据报道|未在本次对照[^。；，]*", t):
             warns.append(f"{f}: 含未对照原文的外部事实标记「{m.group(0)[:30]}」，发布前应核验或明确降级")
+    # 6b 待复核条目：只统计，提示发布前处理（不是错误）
+    pending = sum(len(re.findall(r"待复核", t)) for f, t in files.items() if f != "SKILL.md")
+    if pending:
+        warns.append(f"共 {pending} 处“待复核”（二手转述的外部事实）；发布前对照官方原文并补核验日，或保持降级措辞")
 
-    # 7 路由成本
-    def size_of(n, title):
-        f = num2f[n]
-        for lv, raw, nn, ln, end, ch in secs[f]:
-            if nn == title:
-                return ch
-        return None
+    # 7 章节编号连续、标题不重复（重复标题会让按名引用有歧义）
+    for f, v in secs.items():
+        h2 = [s for s in v if s[0] == 2]
+        if f.startswith("references/"):
+            seq = []
+            for s in h2:
+                m = re.match(r"^([%s]+)、" % CN, s[1])
+                seq.append(cn2int(m.group(1)) if m else None)
+            if seq != list(range(1, len(h2) + 1)):
+                errors.append(f"{f}: 二级章节编号不连续或缺编号：{seq}")
+        elif f == "SKILL.md":
+            seq = [int(m.group(1)) if (m := re.match(r"^(\d+)\.", s[1])) else None for s in h2]
+            if seq != list(range(1, len(h2) + 1)):
+                errors.append(f"{f}: 二级章节编号不连续：{seq}")
+        seen = {}
+        for s in v:
+            if s[0] >= 2:
+                if s[2] in seen:
+                    errors.append(f"{f}:L{s[3]} 重复标题「{s[2]}」（与 L{seen[s[2]]} 相同，按名引用会有歧义）")
+                seen[s[2]] = s[3]
 
-    if a.cost:
-        print("SKILL.md 第 7 节各行「必要」列的读取成本（字符，不含空白；含子节全文；含多个并列场景的行取全部加总=上限）\n")
-        for row in s7.split("\n"):
-            cells = [c.strip() for c in row.strip().strip("|").split("|")]
-            if len(cells) < 3 or cells[0] in ("任务", "---") or set(cells[0]) <= set("-"):
+    # 8 「第 N 节」必须指向真实存在的 SKILL.md 章节
+    n_sk = len([s for s in secs["SKILL.md"] if s[0] == 2])
+    for f, t in files.items():
+        pat = r"第\s*(\d+)\s*节" if f in ("SKILL.md", "README.md") else r"SKILL\.md`?「?[^「」\n]{0,8}第\s*(\d+)\s*节"
+        for m in re.finditer(pat, t):
+            if int(m.group(1)) > n_sk or int(m.group(1)) < 1:
+                errors.append(f"{f}: 引用了不存在的 SKILL.md 第 {m.group(1)} 节（共 {n_sk} 节）")
+
+    # 9 自称数字与实测的漂移
+    body = sk.split("\n---\n", 1)[-1]
+    actual = len(re.sub(r"\s", "", body))
+    m = re.search(r"本文件自身（约\s*(\d+)\s*字符", sk)
+    if m:
+        claim = int(m.group(1))
+        if abs(actual - claim) > a.tolerance * actual:
+            warns.append(f"SKILL.md 第 3 节自称入口约 {claim} 字符，实测 {actual}（不含空白与 frontmatter），偏差超过 {int(a.tolerance*100)}%，请更新")
+    else:
+        warns.append("SKILL.md 第 3 节找不到“本文件自身（约 N 字符”的入口成本声明")
+
+    for cells, parts in route_rows(s7, size_of):
+        vals = [p[2] for p in parts if p[2] is not None]
+        for p in parts:
+            if p[2] is None:
+                errors.append(f"第 7 节「{cells[0][:16]}」引用了不存在的章节 `{p[0]}`「{p[1]}」")
+        if len(cells) < 4 or not vals:
+            continue
+        sums = subset_sums(vals)
+        for m in re.finditer(r"≈\s*(\d+)(?:\s*[–-]\s*(\d+))?", cells[3]):
+            if m.group(2):
+                continue  # 区间值由各媒介单节决定，不做组合校验
+            n = int(m.group(1))
+            if not any(abs(s - n) <= a.tolerance * n for s in sums):
+                warns.append(f"第 7 节「{cells[0][:16]}」成本列写 ≈{n}，列出的章节任意组合都对不上（容差 {int(a.tolerance*100)}%）；请用 --cost 重算")
+
+    # 10 README 文件地图与实际文件一致；"N 类媒介"与 06 实测一致
+    rd = files["README.md"]
+    listed = set(re.findall(r"^\|\s*(SKILL\.md|references/\d\d|tools/[\w\.]+)\s*\|", rd, re.M))
+    actual_files = {"SKILL.md"} | {f"references/{n}" for n in num2f} | {
+        "tools/" + os.path.basename(x) for x in glob.glob(os.path.join(ROOT, "tools", "*")) if os.path.isfile(x) and not x.endswith(".pyc")
+    }
+    for x in sorted(listed - actual_files):
+        errors.append(f"README 文件地图列出了不存在的 {x}")
+    for x in sorted(actual_files - listed):
+        warns.append(f"README 文件地图没有列出实际存在的 {x}")
+    m = re.search(r"([一二三四五六七八九十]+)类媒介", rd)
+    f06 = next((f for f in files if f.startswith("references/06-")), None)
+    if m and f06:
+        lines06 = files[f06].split("\n")
+        medium = [s for s in secs[f06] if s[0] == 2 and "不可省证据" in "\n".join(lines06[s[3] - 1: s[4]])]
+        if cn2int(m.group(1)) != len(medium):
+            warns.append(f"README 称“{m.group(1)}类媒介”，06 中带「不可省证据」的媒介章节实测 {len(medium)} 个")
+
+    # 11 轻量格式 lint（去掉行内代码后再看括号配对）
+    for f, t in files.items():
+        fence = False
+        for i, l in enumerate(t.split("\n"), 1):
+            if l.startswith("```"):
+                fence = not fence
                 continue
-            last, seen, tot, parts = None, set(), 0, []
-            for m in re.finditer(r"`(\d\d)`|「([^」]+)」", cells[1]):
-                if m.group(1):
-                    last = m.group(1)
-                elif last and (last, m.group(2)) not in seen:
-                    seen.add((last, m.group(2)))
-                    sz = size_of(last, m.group(2))
-                    if sz is None:
-                        parts.append((m.group(2), "?"))
-                    else:
-                        parts.append((m.group(2), sz))
-            # 若同时列出父章节与其子节，父章节只算子节
-            titles = {p[0] for p in parts if p[1] != "?"}
-            for n_, t_ in list(seen):
-                f = num2f[n_]
-                allsec = secs[f]
-                for idx, s in enumerate(allsec):
-                    if s[2] == t_:
-                        kids = {x[2] for x in allsec[idx + 1:] if x[3] < s[4] and x[0] > s[0]}
-                        if kids & titles:
-                            parts = [p for p in parts if p[0] != t_]
-            tot = sum(p[1] for p in parts if p[1] != "?")
-            print(f"{tot:>6}  {cells[0][:34]}")
-            for t_, sz in parts:
-                print(f"          {sz!s:>6}  {t_}")
-        return 0
+            if fence:
+                continue
+            if re.search(r"[ \t]+$", l):
+                warns.append(f"{f}:L{i} 行尾空白")
+            plain = re.sub(r"`[^`]*`", "", l)
+            for o, c in [("「", "」"), ("（", "）"), ("〔", "〕"), ("《", "》")]:
+                if plain.count(o) != plain.count(c):
+                    warns.append(f"{f}:L{i} {o}{c} 不成对")
+            if re.search(r"[\u4e00-\u9fff],[\u4e00-\u9fff]", plain):
+                warns.append(f"{f}:L{i} 汉字之间出现半角逗号")
 
     print(f"引用 {total} 条；章节 {sum(len(v) for v in secs.values())} 个")
     for w in warns:
