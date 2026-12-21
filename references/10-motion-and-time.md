@@ -1,6 +1,6 @@
 # 动态设计：判断、规格、工程与验收
 
-本文件拥有：动态必要性判断（三问、表达模式、设计意图、注意力角色、动态风险分类）、动效规模与快速通道、运动语法与转译（动势要素、转译链）、时间结构与节奏、参数起点、动效规格与交接、状态模型与单一写入者、控制权交接、生命周期与资源、渐进增强与初始可见性、减少动态（全包唯一权威）、微交互与悬停、加载与等待反馈、滚动驱动与视差、页面与视图转场、动态排印与数字计数、品牌动态识别、动效系统与 Token、实时 3D、页面内循环视频、动画技术选型、动效验收与最小场景集、动效实现自检、动效审查条目、动效反模式。艺术指导层面的动态交付字段见 `08`「动态与时间的指导规格」，视频镜头表见 `06`「视频 / 动态视觉」，无障碍条款总表见 `09`「无障碍与包容性」，状态用语与证据链见 `06`「验收项与证据链」，概念压力测试见 `01`「概念与辨识度压力测试」。
+本文件拥有：动态必要性判断（三问、表达模式、设计意图、注意力角色、动态风险分类）、动效规模与快速通道、运动语法与转译（动势要素、转译链）、时间结构与节奏、参数起点、动效规格与交接、状态模型与单一写入者、控制权交接、生命周期与资源、渐进增强与初始可见性、减少动态（全包唯一权威）、微交互与悬停、加载与等待反馈、滚动驱动与视差、页面与视图转场、动态排印与数字计数、品牌动态识别、动效系统与 Token、实时 3D、页面内循环视频、动画技术选型、动效验收与最小场景集、动效实现自检、动效审查条目、反模式速查。艺术指导层面的动态交付字段见 `08`「动态与时间的指导规格」，视频镜头表见 `06`「视频 / 动态视觉」，无障碍条款总表见 `09`「无障碍与包容性」，状态用语与证据链见 `06`「验收项与证据链」，概念压力测试见 `01`「概念与辨识度压力测试」。
 
 本文件回答的不是“加什么动画”，而是**什么值得动、为什么动、怎么动、何时停，以及动效坏了之后内容与功能还剩什么**。动效是一种元素：它适用 `01`「每个元素的存在理由」的全部测试，并且额外带来时间、状态、控制权与运行成本四类风险。
 
@@ -416,7 +416,7 @@ function bindFadeIn(el) {
 
 **视差**：只用于表达或环境层的背景与装饰，不用于承载阅读内容的文字层；相对滚动速度差保持很小，避免大幅位移与反向运动，它们可能诱发前庭不适；减少动态下关闭视差，图层回到静态位置；移动与低端设备按实测降级，不依赖滚动事件同步计算。
 
-**原生滚动驱动动画的写法**：把**完成状态作为默认样式**，增强层再叠加，且只在偏好允许时启用；`animation-timeline` 必须写在 `animation` 简写**之后**，否则被简写重置回基于时间的动画。
+**原生滚动驱动动画的写法**：把**完成状态作为默认样式**，增强层再叠加，且只在偏好允许时启用；`animation-timeline` 必须写在 `animation` 简写**之后**（它在简写里是 reset-only，只能单独声明，写在前面会被重置回基于时间的动画）；简写里带一个 `1ms` 时长——滚动驱动下时长不影响进度，但 Firefox 要求非零时长才应用动画（MDN 建议 `1ms`）；`overflow: hidden` 会创建滚动容器，改变 `scroll()` 找到的最近滚动祖先，只想裁切时用 `overflow: clip`。
 
 ```css
 .card { opacity: 1; }   /* 默认：完整可见。不支持时就是正确状态 */
@@ -424,7 +424,7 @@ function bindFadeIn(el) {
   @supports (animation-timeline: view()) {
     @keyframes reveal { from { opacity: 0; transform: translateY(2rem); } to { opacity: 1; transform: none; } }
     .card {
-      animation: reveal linear both;
+      animation: reveal 1ms linear both;   /* 1ms：Firefox 要求非零时长，滚动驱动下不影响进度 */
       animation-timeline: view();          /* 必须在简写之后 */
       animation-range: entry 0% cover 40%;
     }
@@ -434,7 +434,7 @@ function bindFadeIn(el) {
 
 **页面与视图转场**：评估 View Transitions 一类原生能力。要点：同文档与跨文档转场的支持度不同，需特性检测并提供回退；跨文档转场要求两个页面都声明启用且同源，需在偏好允许时才启用；转场名称在同一时刻必须唯一，重名时转场被跳过；转场期间覆盖层可能拦截点击，页面须保持可交互或有明确的结束保证，**不让焦点丢失**；新的转场会打断进行中的转场，相关 Promise 的拒绝要处理，且不挂业务状态（见「状态模型」第 7 条）；减少动态下简化或关闭，默认的淡入淡出也要显式处理。
 
-**外部能力核验记录〔境〕**：核验日 2026-12-21，来源为公开技术报道与博客的汇总，**未逐条对照 MDN、caniuse 原文**。同文档 View Transitions 于 2025-10 起为 Baseline（newly available）；滚动驱动动画（`animation-timeline`、`scroll()`、`view()`）在 Chrome／Edge 115、Safari 26 之后，据报道 Firefox 159（2026-10）已默认启用；跨文档转场（`@view-transition`）在 Chrome／Edge 126、Safari 18.2 之后，据报道 Firefox 162（2026-12）已支持，Baseline 标签可能尚未更新。“Baseline newly available”不等于访客都已升级，仍须特性检测与回退；`interpolate-size` 等条目支持度待核实。使用前以 MDN 与 caniuse 当前数据为准。
+**外部能力核验记录〔境〕**：核验日 2026-12-21；来源：MDN（`animation-timeline`、`animation-duration`、滚动驱动动画 Timelines、`@view-transition`、Firefox 159／162 发行说明）、web.dev 月度平台更新、web-features explorer。同文档 View Transitions 自 2025-10 起为 Baseline newly available（Firefox 144 的版本归属出自二手转述，待复核）；滚动驱动动画（`animation-timeline`、`scroll()`、`view()`）：Chrome／Edge 115、Safari 26、Firefox 159（2026-10-27 默认启用），自该日起 Baseline newly available；跨文档转场（`@view-transition`）：Chrome／Edge 126、Safari 18.2、Firefox 162（2026-12-08），MDN 标注自 2026-12 起 Baseline newly available。“Baseline newly available”不等于访客都已升级（widely available 需再过 30 个月），仍须特性检测与回退；`interpolate-size` 仅 Chrome／Edge 129 起支持（Firefox、Safari 未支持，web-features 标 Limited availability），只作渐进增强，不让布局依赖它。
 
 ## 十二、动态排印与数字
 
@@ -527,7 +527,7 @@ function bindFadeIn(el) {
 6. 动画属性优先 `transform` 与 `opacity`，否则说明理由；不造成布局偏移。
 7. 键盘可操作，焦点可见且不被遮挡；悬停有焦点与按压对应态；状态可被辅助技术感知。
 8. 离屏与标签页隐藏时暂停持续动画。
-9. 新 API 已特性检测并有回退；版本与支持度已核实或标“待核实”。
+9. 新 API 已特性检测并有回退；版本与支持度已对照 MDN／web-features 并写明核验日，未核验的标“未核验”。
 10. 验收条件已写出，状态为 UNVERIFIED（除非确实运行过）。
 
 ### 动效审查条目
