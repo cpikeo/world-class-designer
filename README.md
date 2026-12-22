@@ -4,11 +4,11 @@
 
 > 许可证为 MIT，`LICENSE` 保持原文。版本以 `SKILL.md` frontmatter 的 `metadata.version` 为准。
 
-**English summary.** A judgment-layer skill for design work: concept and originality, composition and widescreen space organization, typography (CJK-first, plus RTL), image and colour direction, brand and narrative, product UX and design systems, motion design, multi-medium delivery, and root-cause review with evidence-based acceptance. It decides *what to do and how to tell it works*; it does not replace rendering, fact-checking, user research or production tools. Load `SKILL.md` first; it routes to `references/01`–`11` on demand, so a micro-task reads almost nothing extra. Missing information is inferred by default and asked only when it changes direction or risk. Results are reported as PASS / FAIL / BLOCKED / UNVERIFIED / N/A — never as a score.
+**English summary.** A judgment-layer skill for design work: concept and originality, composition and widescreen space organization (content band, margins, vertical rhythm, an occupancy audit), typography (CJK-first, plus RTL), image and colour direction with craft-quality signals, brand and narrative, product UX and design systems, motion design, multi-medium delivery, and root-cause review with evidence-based acceptance. It decides *what to do and how to tell it works*; it does not replace rendering, fact-checking, user research or production tools. Load `SKILL.md` first; it routes to `references/01`–`11` on demand, so a micro-task reads almost nothing extra. Missing information is inferred by default and asked only when it changes direction or risk. Results are reported as PASS / FAIL / BLOCKED / UNVERIFIED / N/A — never as a score.
 
 ## 做什么 / 不做什么
 
-**做**：任务模式与范围、信息可信度、概念与原创性、版面与结构、宽屏空间组织、中文与多语排印、图像与色彩（含界面中的光、层与深度）、品牌与叙事、艺术指导、产品体验与设计系统（含 AI 界面、状态、WCAG 2.2、响应式与主题）、动态设计、多媒介交付、根因诊断与验收。没有章节支撑的能力不写进本文件。
+**做**：任务模式与范围、信息可信度、概念与原创性、版面与结构、宽屏空间组织（含版心、带宽、留白、垂直节奏与占用审计）、中文与多语排印、图像与色彩（含界面中的光、层与深度）、品牌与叙事、艺术指导（含品质判据）、产品体验与设计系统（含 AI 界面、状态、WCAG 2.2、响应式与主题）、动态设计、多媒介交付、根因诊断与验收。没有章节支撑的能力不写进本文件。
 
 **不做**：不替代事实核验；不判定商标可注册性、字体与素材授权、AI 标识等法规结论（只给核验流程与记录格式）；不替代真实渲染、浏览器、印刷打样、辅助技术与目标设备上的动效与性能检查；不替代用户研究、服务端校验与权限、摄影与三维与视频的制作链、翻译与母语审阅、邮件客户端实测；不生成模板库、自动布局引擎或审美评分。
 
@@ -58,7 +58,13 @@ world-class-designer/
 ```
 用 world-class-designer 把这个产品官网做成宽屏友好的版本：
 先判每个区块的内容关系，登记宽度盈余（盈余在哪｜指派给｜策略｜窄屏降级）；
-正文保持测度、页面不要缩成居中窄柱；在 390／1440／1920／2560 取证，没渲染过的标 UNVERIFIED。
+正文保持测度、页面不要缩成居中窄柱；在 390／1440／1920／2560 取证并跑占用审计，没渲染过的标 UNVERIFIED。
+```
+
+```
+用 world-class-designer 在交付前做品质扫描：
+按 08 的品质判据逐项查值的一致、字体、色彩、图像、装饰、状态与文案，
+只修执行层、不动承重决定；发现项写成“位置＋现象＋变量”。
 ```
 
 ```
@@ -89,6 +95,7 @@ world-class-designer/
 
 - **章节引用是键**：全部引用写作 `NN「章节名」`，必须与 `references/NN-*.md` 的真实标题（去掉“一、”类序号）精确匹配。改名时全局替换；新增章节要在 `SKILL.md` 第 7 节有入口。列标题：`grep -n '^#' references/*.md`；列引用：``grep -rhoE '`[0-9]{2}`「[^」]+」' SKILL.md references | sort -u``，逐条核对。
 - **节号稳定**：对 `SKILL.md`“第 N 节”的引用依赖节号，不得重排第 1–11 节。
+- **占用审计脚本**：`references/11` 内嵌一段控制台脚本；改动后先做语法检查，再在真实浏览器的 1440、1920、2560 各复跑一次，结果与盈余登记对照。带宽、页边与垂直节奏的起点值是〔验〕级经验值，必须保留失效信号，不得升格为硬约束。
 - **不写自称数字**：入口字数、读取成本、章节数、媒介数量这类需随篇幅同步的数字不写进任何文件，它们无从校验，只会漂移。
 - **外部事实**：核验日超过半年的先复核；`grep -n '核验日\|待复核' references/*.md` 列出全部记录。
 - **新规则准入**：解决反复出现的真实故障，且能填满 `SKILL.md` 第 3 节的决策卡；新增案例优先替换失效案例。
