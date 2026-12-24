@@ -148,7 +148,7 @@
 
 **垂直节奏**〔验〕：间距不是等值，而是**换场强度的编码**。三档家族：组内（行与行、标题与正文）｜组间（区块内的分组）｜换场（区块之间）。三档在缩略图上必须可辨，换场通常要比组间大出一个明显台阶（约两倍以上才读成换场，以缩略图验证）。同强度的换场用同一个值，强度不同才变：扉页、章首、仪式性停顿更大，索引、数据、列表更紧。区块级间距超出 `09`「尺度起点」的阶梯时，写成 `clamp()` 变量，不新增阶梯档。失效信号：所有区块同一间距，滚动读成匀速的幻灯片串烧（`02`「长滚动页面」）；换场间距不大于组间距，区块粘连；间距靠逐块手调。
 
-**占用审计**〔验〕：在目标宽度的真实浏览器里量，不凭截图估。每个区块量四项：**占用率**（主内容左右外缘的跨度 ÷ 视口宽）｜**左右留白**（是否对称；不对称是否有意）｜**测度**（文本块行长，以 em 计，中文约等于字数）｜**盈余去向**（登记的策略）。
+**占用审计**〔验〕：在目标宽度的真实浏览器里量，不凭截图估（脚本量文字实际行宽与媒体、控件外缘；背景色块不计，Shadow DOM 与 iframe 内部不进入）。每个区块量四项：**占用率**（主内容左右外缘的跨度 ÷ 视口宽）｜**左右留白**（是否对称；不对称是否有意）｜**测度**（文本块行长，以 em 计，中文约等于字数）｜**盈余去向**（登记的策略）。
 
 - **触发复核**（不是合格线）：视口 ≥ 1280 且区块未登记盈余，占用率明显低于六成；左右留白合计大于内容跨度；文本测度超过约 48em，或被挤到远低于 20em 且非有意（阈值只用于触发复核，行长是否合适归 `03` 判断）；相邻区块的带边缘没有换场依据地反复改变。
 - **有意的窄与空必须能登记**：极端留白、仪式性扉页、单对象展陈在占用率低时依然成立。给区块写 `data-surplus="策略或留白职责"`，审计即视为已登记；**写不出职责，才是问题**。
@@ -157,25 +157,52 @@
 ```js
 (() => {
   const vw = document.documentElement.clientWidth, rows = [];
-  const LEAF = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,dt,dd,button,img,svg,canvas,video,picture,table,pre,iframe';
-  const emOf = (el) => parseFloat(getComputedStyle(el).fontSize) || 16;
+  const MEDIA = 'img,svg,canvas,video,picture,table,pre,iframe,input,select,textarea,button';
   const blocks = document.querySelectorAll('main > *, body > section, [data-block]');
+  const shown = (el, root) => {                       // 排除隐藏、固定定位与仅供读屏的内容
+    for (let n = el; n && n !== root.parentElement; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') return false;
+      if (cs.position === 'absolute' && (n.offsetWidth <= 1 || n.offsetHeight <= 1)) return false;
+    }
+    return true;
+  };
   blocks.forEach((b, i) => {
     let L = Infinity, R = -Infinity, measure = 0;
-    b.querySelectorAll(LEAF).forEach((el) => {
-      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-      if (!r.width || !r.height || cs.visibility === 'hidden' || cs.position === 'fixed') return;
-      L = Math.min(L, r.left); R = Math.max(R, r.right);
-      if (/^(P|LI|BLOCKQUOTE|DD)$/.test(el.tagName)) measure = Math.max(measure, r.width / emOf(el));
+    const take = (r) => { if (r.width && r.height) { L = Math.min(L, r.left); R = Math.max(R, r.right); } };
+    b.querySelectorAll(MEDIA).forEach((el) => { if (shown(el, b)) take(el.getBoundingClientRect()); });
+    const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    const range = document.createRange(), lines = new Map();   // 按所属块归并出“文字实际行”
+    for (let t; (t = walker.nextNode());) {
+      const el = t.parentElement;
+      if (!t.textContent.trim() || el.closest('svg,script,style,pre,select,textarea') || !shown(el, b)) continue;
+      let box = el;
+      while (box !== b && getComputedStyle(box).display.startsWith('inline')) box = box.parentElement;
+      if (!lines.has(box)) lines.set(box, []);
+      range.selectNodeContents(t);
+      for (const r of range.getClientRects()) {
+        if (!r.width || !r.height) continue;
+        take(r);
+        const mid = r.top + r.height / 2, row = lines.get(box).find((l) => mid > l.top && mid < l.bottom);
+        if (row) { row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); }
+        else lines.get(box).push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+      }
+    }
+    lines.forEach((list, box) => {
+      const em = parseFloat(getComputedStyle(box).fontSize) || 16;
+      list.forEach((l) => { measure = Math.max(measure, (l.right - l.left) / em); });
     });
-    if (L === Infinity) return;
+    const name = b.dataset.block || b.id || b.classList[0] || b.tagName + i;
+    if (L === Infinity) {
+      if (b.getBoundingClientRect().height > 0) rows.push({ 区块: name, 复核: '无可测内容：人工查看' });
+      return;
+    }
     const occ = (R - L) / vw, gl = L, gr = vw - R, flags = [];
     const registered = b.dataset.surplus;
     if (vw >= 1280 && occ < 0.6 && !registered) flags.push('占用低：登记盈余');
     if (Math.abs(gl - gr) > 0.15 * vw && !registered) flags.push('偏置：确认有意');
     if (measure > 48) flags.push('行长偏长');
-    rows.push({ 区块: b.dataset.block || b.id || b.className.split(' ')[0] || b.tagName + i,
-      左: Math.round(gl), 右: Math.round(gr), 占用: Math.round(occ * 100) + '%',
+    rows.push({ 区块: name, 左: Math.round(gl), 右: Math.round(gr), 占用: Math.round(occ * 100) + '%',
       测度em: Math.round(measure) || '-', 盈余: registered || '-', 复核: flags.join('；') || '-' });
   });
   console.table(rows);
@@ -219,7 +246,7 @@
 
 逐项只写 PASS／FAIL／BLOCKED／UNVERIFIED／N/A；没在对应宽度真实渲染过的，写 UNVERIFIED，不写“应该没问题”（`SKILL.md` 第 10 节）。**最容易假通过**：在一个桌面宽度看过一张截图，就声称“宽屏适配完成”。
 
-**核验记录**〔境〕：`subgrid`——Baseline widely available（2026-03-15 起），来源 web-features，核验日 2026-12-21；骨架在 390／1440／1920／2560／3440 的出血与带宽、`overflow: hidden` 与 auto 高度 `stretch` 使粘性失效、`overflow: clip` 不失效、焦点轨道方向键行为——Chromium 无头版实测，2026-12-21，Firefox 与 Safari 未验证；占用审计脚本——语法检查通过，并在 jsdom（模拟元素矩形）下验证了占用率、已登记盈余、行长复核三条逻辑，2026-12-22；**真实浏览器中的布局测量未验证**（本次环境缺少 Chromium 系统库），带宽与间距起点未经多站点实测，按“起点”使用；Container Queries、`svh／dvh`、`text-wrap: balance`——未逐项核验，使用前以 MDN 与 web-features 确认并写日期（`09`「视口、响应式与主题的实现判断」）。
+**核验记录**〔境〕：`subgrid`——Baseline widely available（2026-03-15 起），来源 web-features，核验日 2026-12-21；骨架在 390／1440／1920／2560／3440 的出血与带宽、`overflow: hidden` 与 auto 高度 `stretch` 使粘性失效、`overflow: clip` 不失效、焦点轨道方向键行为——Chromium 无头版实测，2026-12-21，Firefox 与 Safari 未验证；占用审计脚本与三层宽度骨架——Chromium 161 无头版实测，2026-12-24：骨架在 390／768／1440／1920／2560／3440 出血满幅且无横向溢出；脚本在合成用例上正确报出 div 长行与窄柱，不误报宽容器内短句，忽略读屏专用文本；Firefox、Safari 未验证，带宽与间距起点未经多站点实测，按“起点”使用；Container Queries、`svh／dvh`、`text-wrap: balance`——未逐项核验，使用前以 MDN 与 web-features 确认并写日期（`09`「视口、响应式与主题的实现判断」）。
 
 ## 七、短案例（虚构）：独立书店的年度选书专题页
 

@@ -1,10 +1,10 @@
 # world-class-designer｜世界级设计智能
 
-一个**判断层**技能：为具体受众、目标、内容和媒介作出准确、独特、可执行、可验证的设计决定——从海报、出版物与品牌，到 SaaS、仪表盘与设计系统。它回答“为什么这样设计、怎么判断它有效、什么时候不该用这条规则”；具体生产由专用技能与工具完成。
+一个**设计判断与创作**技能：为具体受众、目标、内容和媒介作出准确、独特、可执行、可验证的设计决定——从海报、出版物与品牌，到 SaaS、仪表盘与设计系统。它回答“真正的问题是什么、做什么方向、版面怎么构成、怎么判断它有效”；具体生产由专用技能与工具完成。
 
 > 许可证为 MIT，`LICENSE` 保持原文。版本以 `SKILL.md` frontmatter 的 `metadata.version` 为准。
 
-**English summary.** A judgment-layer skill for design work: concept and originality, composition and widescreen space organization (content band, margins, vertical rhythm, an occupancy audit), typography (CJK-first, plus RTL), image and colour direction with craft-quality signals, brand and narrative, product UX and design systems, motion design, multi-medium delivery, and root-cause review with evidence-based acceptance. It decides *what to do and how to tell it works*; it does not replace rendering, fact-checking, user research or production tools. Load `SKILL.md` first; it routes to `references/01`–`11` on demand, so a micro-task reads almost nothing extra. Missing information is inferred by default and asked only when it changes direction or risk. Results are reported as PASS / FAIL / BLOCKED / UNVERIFIED / N/A — never as a score.
+**English summary.** A design judgment and creation skill: concept and originality, composition and widescreen space organization (content band, margins, vertical rhythm, an occupancy audit), typography (CJK-first, plus RTL), image and colour direction with craft-quality signals, brand and narrative, product UX and design systems, motion design, multi-medium delivery, and root-cause review with evidence-based acceptance. It decides *what to do and how to tell it works*; it does not replace rendering, fact-checking, user research or production tools. Load `SKILL.md` first; it routes to `references/01`–`11` on demand, so a micro-task reads almost nothing extra. Missing information is inferred by default and asked only when it changes direction or risk. Results are reported as PASS / FAIL / BLOCKED / UNVERIFIED / N/A — never as a score.
 
 ## 做什么 / 不做什么
 
@@ -20,7 +20,7 @@
 
 ```
 world-class-designer/
-├── SKILL.md        入口：使命与裁决序、任务规模与提问政策、契约与一次到位协议、任务路由、反趋同、交付纪律
+├── SKILL.md        入口：决策链、读出真问题、开工方案与方向比较、宽度形态与构成次序、任务路由、反趋同与反平庸、交付纪律
 ├── README.md       安装与维护（不参与运行）
 ├── LICENSE
 └── references/
@@ -52,7 +52,8 @@ world-class-designer/
 
 ```
 用 world-class-designer 设计一个陶器工坊的年度手册落地页：
-缺的信息按默认推断，别问我；先给概念与承重决定，再实现，没渲染过的项标 UNVERIFIED。
+缺的信息按默认推断，别问我；先给开工方案（问题、概念、宽窄两张空间草图、被否默认），
+再实现，没渲染过的项标 UNVERIFIED。
 ```
 
 ```
@@ -94,8 +95,9 @@ world-class-designer/
 引用靠章节名，没有脚本。发布前在技能根目录人工或由模型核对：
 
 - **章节引用是键**：全部引用写作 `NN「章节名」`，必须与 `references/NN-*.md` 的真实标题（去掉“一、”类序号）精确匹配。改名时全局替换；新增章节要在 `SKILL.md` 第 7 节有入口。列标题：`grep -n '^#' references/*.md`；列引用：``grep -rhoE '`[0-9]{2}`「[^」]+」' SKILL.md references | sort -u``，逐条核对。
+- **代码片段即产品**：`references/10`、`11` 的示例代码会被直接复制使用；改动后在真实浏览器里检查默认可见、首屏、减少动态、打印与横向溢出。
 - **节号稳定**：对 `SKILL.md`“第 N 节”的引用依赖节号，不得重排第 1–11 节。
-- **占用审计脚本**：`references/11` 内嵌一段控制台脚本；改动后先做语法检查，再在真实浏览器的 1440、1920、2560 各复跑一次，结果与盈余登记对照。带宽、页边与垂直节奏的起点值是〔验〕级经验值，必须保留失效信号，不得升格为硬约束。
+- **占用审计脚本**：`references/11` 内嵌一段控制台脚本；改动后在真实浏览器复跑，至少覆盖 div 承载的长行（应报警）、宽容器内短句（不应报警）、窄柱区块、读屏专用文本。带宽、页边与垂直节奏的起点值是〔验〕级经验值，必须保留失效信号，不得升格为硬约束。
 - **不写自称数字**：入口字数、读取成本、章节数、媒介数量这类需随篇幅同步的数字不写进任何文件，它们无从校验，只会漂移。
 - **外部事实**：核验日超过半年的先复核；`grep -n '核验日\|待复核' references/*.md` 列出全部记录。
 - **新规则准入**：解决反复出现的真实故障，且能填满 `SKILL.md` 第 3 节的决策卡；新增案例优先替换失效案例。
