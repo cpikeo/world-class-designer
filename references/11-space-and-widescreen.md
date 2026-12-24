@@ -169,8 +169,17 @@
   };
   blocks.forEach((b, i) => {
     let L = Infinity, R = -Infinity, measure = 0;
+    const clip = (el, r) => {                         // 收敛到裁切／滚动祖先：轨道屏外项不计入占用
+      let left = r.left, right = r.right;
+      for (let n = el; n && n !== b.parentElement; n = n.parentElement) {
+        if (getComputedStyle(n).overflowX === 'visible') continue;
+        const c = n.getBoundingClientRect();
+        left = Math.max(left, c.left); right = Math.min(right, c.right);
+      }
+      return { left, right, top: r.top, bottom: r.bottom, height: r.height, width: Math.max(0, right - left) };
+    };
     const take = (r) => { if (r.width && r.height) { L = Math.min(L, r.left); R = Math.max(R, r.right); } };
-    b.querySelectorAll(MEDIA).forEach((el) => { if (shown(el, b)) take(el.getBoundingClientRect()); });
+    b.querySelectorAll(MEDIA).forEach((el) => { if (shown(el, b)) take(clip(el, el.getBoundingClientRect())); });
     const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
     const range = document.createRange(), lines = new Map();   // 按所属块归并出“文字实际行”
     for (let t; (t = walker.nextNode());) {
@@ -180,10 +189,13 @@
       while (box !== b && getComputedStyle(box).display.startsWith('inline')) box = box.parentElement;
       if (!lines.has(box)) lines.set(box, []);
       range.selectNodeContents(t);
-      for (const r of range.getClientRects()) {
+      const gap = 0.75 * (parseFloat(getComputedStyle(box).fontSize) || 16);
+      for (const raw of range.getClientRects()) {
+        const r = clip(el, raw);
         if (!r.width || !r.height) continue;
         take(r);
-        const mid = r.top + r.height / 2, row = lines.get(box).find((l) => mid > l.top && mid < l.bottom);
+        const mid = r.top + r.height / 2;             // 同一行且水平相接才合并：多栏的左右两栏是两行
+        const row = lines.get(box).find((l) => mid > l.top && mid < l.bottom && r.left <= l.right + gap && r.right >= l.left - gap);
         if (row) { row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); }
         else lines.get(box).push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
       }
@@ -246,7 +258,7 @@
 
 逐项只写 PASS／FAIL／BLOCKED／UNVERIFIED／N/A；没在对应宽度真实渲染过的，写 UNVERIFIED，不写“应该没问题”（`SKILL.md` 第 10 节）。**最容易假通过**：在一个桌面宽度看过一张截图，就声称“宽屏适配完成”。
 
-**核验记录**〔境〕：`subgrid`——Baseline widely available（2026-03-15 起），来源 web-features，核验日 2026-12-21；骨架在 390／1440／1920／2560／3440 的出血与带宽、`overflow: hidden` 与 auto 高度 `stretch` 使粘性失效、`overflow: clip` 不失效、焦点轨道方向键行为——Chromium 无头版实测，2026-12-21，Firefox 与 Safari 未验证；占用审计脚本与三层宽度骨架——Chromium 161 无头版实测，2026-12-24：骨架在 390／768／1440／1920／2560／3440 出血满幅且无横向溢出；脚本在合成用例上正确报出 div 长行与窄柱，不误报宽容器内短句，忽略读屏专用文本；Firefox、Safari 未验证，带宽与间距起点未经多站点实测，按“起点”使用；Container Queries、`svh／dvh`、`text-wrap: balance`——未逐项核验，使用前以 MDN 与 web-features 确认并写日期（`09`「视口、响应式与主题的实现判断」）。
+**核验记录**〔境〕：`subgrid`——Baseline widely available（2026-03-15 起），来源 web-features，核验日 2026-12-21；骨架在 390／1440／1920／2560／3440 的出血与带宽、`overflow: hidden` 与 auto 高度 `stretch` 使粘性失效、`overflow: clip` 不失效、焦点轨道方向键行为——Chromium 无头版实测，2026-12-21，Firefox 与 Safari 未验证；占用审计脚本与三层宽度骨架——Chromium 161 无头版实测，2026-12-24：骨架在 390／768／1440／1920／2560／3440 出血满幅且无横向溢出；脚本在合成用例上正确报出 div 长行与窄柱，不误报宽容器内短句，忽略读屏专用文本；Firefox、Safari 未验证，带宽与间距起点未经多站点实测，按“起点”使用；占用审计脚本的裁切收敛与多栏分行——Chromium 161 无头版合成用例，2026-12-24：横向轨道屏外项不再计入占用，两栏与三栏两端对齐正文按单栏行长报告，长行与窄柱仍报警；Container Queries、`svh／dvh`——未逐项核验（`text-wrap` 的核验见 `03`「现代 CSS 排印特性」），使用前以 MDN 与 web-features 确认并写日期（`09`「视口、响应式与主题的实现判断」）。
 
 ## 七、短案例（虚构）：独立书店的年度选书专题页
 

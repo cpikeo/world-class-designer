@@ -349,7 +349,7 @@
 
 ## 二十、现代 CSS 排印特性
 
-下列特性都可能随浏览器版本变化。**不把支持情况写成永久结论**；使用前以 MDN、caniuse 与目标浏览器实测为准，标题平衡、中文断行与标点处理必须在目标浏览器里真看。核验记录：web-features explorer 与 MDN 兼容数据逐项对照 `text-spacing-trim`、`text-autospace`、`text-wrap`、`hanging-punctuation`；W3C《Managing inline spaces in Chinese & Japanese》，核验日 2026-12-21。`text-autospace` 的支持版本、关键字级差异与实际初始值已直接对照 MDN browser-compat-data（`css/properties/text-autospace.json`）核验，核验日 2026-12-21；MDN 语法页写的初始值 `normal` 是规范文本，兼容数据另注明三大引擎的实际初始值是 `no-autospace`（csswg-drafts issue 12386）。〔境〕
+下列特性随浏览器版本变化：使用前以 MDN、caniuse 与目标浏览器实测为准，标题平衡、中文断行与标点处理必须真看。表内支持情况的核验日为 2026-12-21（来源：web-features、MDN browser-compat-data、W3C《Managing inline spaces in Chinese & Japanese》；`text-autospace` 的初始值差异见 csswg-drafts issue 12386）。〔境〕
 
 | 特性 | 作用 | 核验与风险 | 降级 |
 |---|---|---|---|
